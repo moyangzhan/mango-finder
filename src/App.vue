@@ -6,6 +6,8 @@ import type { MenuOption } from 'naive-ui'
 import { FileTrayStackedOutline, HomeOutline, ScanOutline, SettingsOutline, ShareSocialOutline } from '@vicons/ionicons5'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
+import { setTheme as setAppTheme } from '@tauri-apps/api/app'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import NaiveProvider from '@/components/NaiveProvider.vue'
 import router from '@/router'
 import { useAppStore } from '@/stores/app'
@@ -120,6 +122,14 @@ watch(() => appStore.getTheme, (theme) => {
     document.body.classList.add('dark')
   else
     document.body.classList.remove('dark')
+
+  const nativeTheme = theme === 'dark' ? 'dark' : 'light'
+  void Promise.all([
+    setAppTheme(nativeTheme),
+    getCurrentWindow().setTheme(nativeTheme),
+  ]).catch((error) => {
+    console.error('Failed to update native theme:', error)
+  })
 }, { immediate: true })
 
 // Load pending pairing request count
